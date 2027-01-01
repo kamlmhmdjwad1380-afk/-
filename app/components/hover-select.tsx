@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 
 type Option = { value: string; label: string };
 type Group = { label: string; options: Option[] };
@@ -28,7 +28,7 @@ export default function HoverSelect({ value, onChange, options = [], groups = []
   useEffect(() => { setHighlighted(value); }, [value]);
   useEffect(() => {
     function close(event: MouseEvent) { if (!root.current?.contains(event.target as Node)) setOpen(false); }
-    function escape(event: KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
+    function escape(event: globalThis.KeyboardEvent) { if (event.key === "Escape") setOpen(false); }
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", escape);
     return () => { document.removeEventListener("mousedown", close); document.removeEventListener("keydown", escape); };
@@ -39,7 +39,7 @@ export default function HoverSelect({ value, onChange, options = [], groups = []
     const next = Math.min(allOptions.length - 1, Math.max(0, current + direction));
     if (allOptions[next]) setHighlighted(allOptions[next].value);
   }
-  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
     if (disabled) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
