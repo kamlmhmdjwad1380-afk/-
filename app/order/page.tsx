@@ -43,22 +43,29 @@ export default function OrderPage() {
         if (active) {
           setCategories(items);
           const params = new URLSearchParams(window.location.search);
-          const target = params.get("service") || params.get("category");
-          if (target) {
-            const normalizedTarget = normalizeServiceLabel(target);
-            const allServices = items.flatMap((category) => category.services);
-            const exactService = allServices.find((service) => normalizeServiceLabel(service.name) === normalizedTarget);
-            const relatedService = allServices.find((service) => {
-              const serviceName = normalizeServiceLabel(service.name);
-              return serviceName.includes(normalizedTarget) || normalizedTarget.includes(serviceName);
-            });
-            const matchedCategory = items.find((category) => {
-              const categoryName = normalizeServiceLabel(category.name);
-              return categoryName === normalizedTarget || categoryName.includes(normalizedTarget) || normalizedTarget.includes(categoryName);
-            });
-            const categoryService = matchedCategory?.services.find((service) => normalizeServiceLabel(service.name) === normalizedTarget) || matchedCategory?.services[0];
-            const initialService = exactService || relatedService || categoryService;
-            if (initialService) setServiceId(String(initialService.id));
+          const serviceTarget = params.get("service");
+          const categoryTarget = params.get("category");
+          const allServices = items.flatMap((category) => category.services);
+          const normalize = normalizeServiceLabel;
+
+          // A direct service link always selects that service first.
+          if (serviceTarget) {
+            const target = normalize(serviceTarget);
+            const selectedService = allServices.find((service) => normalize(service.name) === target)
+              || allServices.find((service) => normalize(service.name).includes(target) || target.includes(normalize(service.name)));
+            if (selectedService) setServiceId(String(selectedService.id));
+          } else if (categoryTarget) {
+            const target = normalize(categoryTarget);
+            // Match the full category name first; then use meaningful shared words
+            // so homepage category shortcuts still work with minor naming differences.
+            const matchedCategory = items.find((category) => normalize(category.name) === target)
+              || items.find((category) => normalize(category.name).includes(target) || target.includes(normalize(category.name)))
+              || items.find((category) => {
+                const words = normalize(category.name).split(/(?=خدمات|ثبتنام|نوبتدهی)/).filter(Boolean);
+                return words.some((word) => word.length > 3 && target.includes(word));
+              });
+            const selectedService = matchedCategory?.services[0];
+            if (selectedService) setServiceId(String(selectedService.id));
           }
         }
       })

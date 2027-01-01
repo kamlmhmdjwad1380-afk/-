@@ -248,3 +248,33 @@ td input,td select{min-height:38px;padding:8px;font-size:12px}
 .hover-select-option.is-selected{font-weight:900;}
 .hover-select-group-label{font-size:12px;}
 @media(max-width:680px){.hover-select-option{min-height:46px;font-size:15px;padding:12px 14px;}}
+
+
+/* Consistent, more readable typography for every dropdown and order form control. */
+.hover-select-trigger,
+.hover-select-option,
+.hover-select-group-label,
+.form-grid label,
+.form-grid input,
+.form-grid textarea,
+.form-grid select,
+td input,
+td select {
+  font-size: 15px !important;
+  line-height: 1.7;
+}
+.hover-select-trigger { font-weight: 600; }
+.hover-select-option { font-weight: 600; }
+.hover-select-option.is-selected { font-weight: 700; }
+.hover-select-group-label { font-weight: 700; color: #52647a; }
+@media(max-width:680px) {
+  .hover-select-trigger,
+  .hover-select-option,
+  .hover-select-group-label,
+  .form-grid label,
+  .form-grid input,
+  .form-grid textarea,
+  .form-grid select,
+  td input,
+  td select { font-size: 15px !important; }
+}
