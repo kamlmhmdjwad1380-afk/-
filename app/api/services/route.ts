@@ -10,12 +10,12 @@ export async function GET() {
     const { data: categories, error: categoryError } = await db
       .from("service_categories")
       .select("id,name,sort_order")
-      .eq("is_active", true)
       .order("sort_order");
+
     if (categoryError) throw categoryError;
 
-    const activeCategories = categories ?? [];
-    if (activeCategories.length === 0) {
+    const allCategories = categories ?? [];
+    if (allCategories.length === 0) {
       return NextResponse.json({ categories: [] }, { headers: noStore });
     }
 
@@ -23,23 +23,29 @@ export async function GET() {
       .from("services")
       .select("id,category_id,name,description,price,sort_order")
       .eq("is_active", true)
-      .in("category_id", activeCategories.map((category) => category.id))
+      .in("category_id", allCategories.map((category) => category.id))
       .order("sort_order");
+
     if (serviceError) throw serviceError;
 
-    const result = activeCategories.map((category) => ({
+    const result = allCategories.map((category) => ({
       id: category.id,
       name: category.name,
       services: (services ?? [])
         .filter((service) => service.category_id === category.id)
-        .map(({ id, name, description, price }) => ({ id, name, description, price })),
-    })).filter((category) => category.services.length > 0);
+        .map(({ id, name, description, price }) => ({
+          id,
+          name,
+          description,
+          price,
+        })),
+    }));
 
     return NextResponse.json({ categories: result }, { headers: noStore });
   } catch (error) {
     console.error("public_services_list_failed", error);
     return NextResponse.json(
-      { error: "دریافت فهرست خدمات در حال حاضر ممکن نیست." },
+      { error: "دریافت فهرست خدمات با خطا مواجه شد." },
       { status: 503, headers: noStore },
     );
   }
