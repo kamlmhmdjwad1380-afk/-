@@ -218,3 +218,9 @@ td input,td select{min-height:38px;padding:8px;font-size:12px}
 .app-shell-back:hover{background:#edf5ff;border-color:#b8d4f7;transform:translateX(2px)}
 .app-shell-back span:first-child{font-size:18px;line-height:1}
 @media(max-width:680px){.app-shell-back-wrap{padding-top:12px}.app-shell-back{padding:8px 12px;font-size:11px}}
+
+/* Return actions shown after successful operations */
+.app-shell-result-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:16px}
+.app-shell-text-link{display:inline-flex;align-items:center;padding:10px 12px;color:#1769d2;font-size:13px;font-weight:800}
+.app-shell-result-actions .btn{margin:0}
+@media(max-width:680px){.app-shell-result-actions{align-items:stretch;flex-direction:column}.app-shell-result-actions .btn,.app-shell-text-link{justify-content:center;width:100%}}

@@ -39,7 +39,6 @@ export default function ServicesPage() {
     <SiteShell active="services">
     <main dir="rtl" style={{ minHeight: "70vh", background: "#f5f8fc", padding: "40px 16px", color: "#10233f" }}>
       <div style={{ maxWidth: 1000, margin: "0 auto" }}>
-        <a href="/" style={{ color: "#1769aa", textDecoration: "none" }}>← بازگشت به صفحه اصلی</a>
         <h1 style={{ fontSize: 30, margin: "22px 0 8px" }}>فهرست خدمات کافی‌نت عصر نوین</h1>
         <p style={{ color: "#52647a", marginBottom: 28 }}>خدمات موردنیازتان را از دسته‌بندی‌های زیر انتخاب کنید.</p>
         {loading && <p>در حال دریافت فهرست خدمات...</p>}

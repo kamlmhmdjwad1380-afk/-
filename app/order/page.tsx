@@ -99,7 +99,6 @@ export default function OrderPage() {
   return (
     <SiteShell active="order">
     <main className="container center" style={{ maxWidth: 760, paddingTop: 36, paddingBottom: 64 }}>
-      <a href="/" style={{ display: "inline-block", marginBottom: 18 }}>← بازگشت به صفحه اصلی</a>
       <section className="panel" style={{ padding: 24, borderRadius: 20 }}>
         <span className="small">کافی‌نت عصر نوین</span>
         <h1 style={{ marginTop: 8 }}>ثبت سفارش آنلاین</h1>
@@ -158,7 +157,11 @@ export default function OrderPage() {
             <p>کد پیگیری خود را یادداشت کنید:</p>
             <strong dir="ltr" style={{ display: "inline-block", fontSize: 24, letterSpacing: 1 }}>{trackingCode}</strong>
             <p className="small">برای مشاهده وضعیت سفارش، از صفحه پیگیری استفاده کنید.</p>
-            <a className="btn" href="/track">پیگیری سفارش</a>
+            <div className="app-shell-result-actions">
+              <a className="btn" href="/track">پیگیری سفارش</a>
+              <button className="btn secondary" type="button" onClick={() => setTrackingCode("")}>ثبت سفارش جدید</button>
+              <a className="app-shell-text-link" href="/">بازگشت به صفحه اصلی</a>
+            </div>
           </div>
         )}
       </section>

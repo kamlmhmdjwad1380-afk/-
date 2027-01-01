@@ -67,7 +67,6 @@ export default function AdminPage() {
   return (
     <SiteShell active="admin">
     <main className="container center">
-      <a href="/">← صفحه اصلی</a>
       <h1>پنل مدیریت</h1>
       {!logged ? (
         <form className="panel form" onSubmit={login}>
@@ -86,7 +85,10 @@ export default function AdminPage() {
         <>
           <div className="row">
             <h3>سفارش‌ها</h3>
-            <button className="btn secondary" onClick={load}>به‌روزرسانی</button>
+            <div className="app-shell-result-actions">
+              <a className="btn secondary" href="/admin/services">مدیریت خدمات و تعرفه‌ها</a>
+              <button className="btn secondary" onClick={load}>به‌روزرسانی</button>
+            </div>
           </div>
           <div className="table-wrap">
             <table>
