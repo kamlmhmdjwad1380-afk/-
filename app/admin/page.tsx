@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import SiteShell from "../site-shell";
+import HoverSelect from "../components/hover-select";
 
 const statuses = ['ثبت شده', 'در انتظار بررسی', 'در حال انجام', 'منتظر پرداخت', 'تکمیل شده', 'لغو شده'];
 
@@ -139,9 +140,7 @@ function AdminRow({ order, onSave }: {
         ) : 'بدون فایل'}
       </td>
       <td>
-        <select value={status} onChange={e => setStatus(e.target.value)}>
-          {statuses.map(s => <option key={s}>{s}</option>)}
-        </select>
+        <HoverSelect value={status} onChange={setStatus} ariaLabel="وضعیت سفارش" options={statuses.map(s => ({ value: s, label: s }))} />
       </td>
       <td><input value={price} onChange={e => setPrice(e.target.value)} type="number" min="0" style={{ width: 110 }} /></td>
       <td><input value={note} onChange={e => setNote(e.target.value)} style={{ width: 170 }} /></td>

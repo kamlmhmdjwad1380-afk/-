@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import SiteShell from "../../site-shell";
+import HoverSelect from "../../components/hover-select";
 
 type Category = { id: number; name: string; sort_order: number; is_active: boolean };
 type Service = {
@@ -104,9 +105,8 @@ export default function AdminServicesPage() {
         <h2>افزودن خدمت جدید</h2>
         <form onSubmit={createService} className="form">
           <label>دسته‌بندی
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} required>
-              {categories.filter((item) => item.is_active).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
+            <HoverSelect value={categoryId} onChange={setCategoryId} required placeholder="انتخاب دسته‌بندی"
+              options={categories.filter((item) => item.is_active).map(item => ({ value: String(item.id), label: item.name }))} />
           </label>
           <label>نام خدمت
             <input value={serviceName} onChange={(e) => setServiceName(e.target.value)} minLength={2} maxLength={150} required />
@@ -129,9 +129,8 @@ export default function AdminServicesPage() {
               <input value={service.name} onChange={(e) => editService(service.id, { name: e.target.value })} />
             </label>
             <label>دسته‌بندی
-              <select value={service.category_id} onChange={(e) => editService(service.id, { category_id: Number(e.target.value) })}>
-                {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-              </select>
+              <HoverSelect value={String(service.category_id)} onChange={(value) => editService(service.id, { category_id: Number(value) })}
+                options={categories.map(item => ({ value: String(item.id), label: item.name }))} />
             </label>
             <label>توضیحات
               <textarea rows={2} value={service.description ?? ""} onChange={(e) => editService(service.id, { description: e.target.value })} />

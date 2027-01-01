@@ -39,7 +39,6 @@ export default function Home() {
       <header className="site-header">
         <div className="container header-inner">
           <a className="brand-lockup" href="/" aria-label="کافی‌نت عصر نوین">
-            <span className="brand-mark">۳۱۵</span>
             <span className="brand-copy"><strong>کافی‌نت عصر نوین</strong><small>خدمات آنلاین و غیرحضوری</small></span>
           </a>
           <nav className="main-nav" aria-label="منوی اصلی">
@@ -76,7 +75,6 @@ export default function Home() {
               <div className="visual-window">
                 <div className="window-dots"><i /><i /><i /></div>
                 <div className="window-screen">
-                  <div className="screen-symbol">۳۱۵</div>
                   <strong>درخواست شما ثبت شد</strong>
                   <span>همه‌چیز ساده و آنلاین</span>
                   <div className="screen-progress"><i /></div>
@@ -161,7 +159,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <div className="container footer-main">
-          <div className="footer-about"><a className="brand-lockup footer-brand" href="/"><span className="brand-mark">۳۱۵</span><span className="brand-copy"><strong>کافی‌نت عصر نوین</strong><small>خدمات آنلاین و غیرحضوری</small></span></a><p>تمام خدمات کافی‌نت، آنلاین و آسان. درخواست خود را ثبت کنید و با کد اختصاصی، وضعیت آن را پیگیری کنید.</p></div>
+          <div className="footer-about"><a className="brand-lockup footer-brand" href="/"><span className="brand-copy"><strong>کافی‌نت عصر نوین</strong><small>خدمات آنلاین و غیرحضوری</small></span></a><p>تمام خدمات کافی‌نت، آنلاین و آسان. درخواست خود را ثبت کنید و با کد اختصاصی، وضعیت آن را پیگیری کنید.</p></div>
           <div><h3>دسترسی سریع</h3><a href="/">صفحه اصلی</a><a href="/services">فهرست خدمات</a><a href="/order">ثبت سفارش</a><a href="/track">پیگیری سفارش</a></div>
           <div><h3>ارتباط با ما</h3><a href="tel:09903014996">تماس: ۰۹۹۰۳۰۱۴۹۹۶</a><a href="https://wa.me/989903014996">ارتباط در واتساپ</a><a href="https://t.me/mmmm88774411">تلگرام</a><a href="https://eitaa.com/Mm123344">ایتا</a></div>
         </div>

@@ -224,3 +224,19 @@ td input,td select{min-height:38px;padding:8px;font-size:12px}
 .app-shell-text-link{display:inline-flex;align-items:center;padding:10px 12px;color:#1769d2;font-size:13px;font-weight:800}
 .app-shell-result-actions .btn{margin:0}
 @media(max-width:680px){.app-shell-result-actions{align-items:stretch;flex-direction:column}.app-shell-result-actions .btn,.app-shell-text-link{justify-content:center;width:100%}}
+
+/* Hover-first custom dropdowns: highlighted option follows the pointer. */
+.hover-select{position:relative;width:100%;min-width:150px;z-index:1}
+.hover-select.is-open{z-index:50}
+.hover-select-trigger{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border:1px solid #d7e1ee;border-radius:11px;background:#fff;color:#172b46;font:inherit;text-align:right;cursor:pointer;transition:border-color .16s,box-shadow .16s}
+.hover-select-trigger:hover,.hover-select.is-open .hover-select-trigger{border-color:#6aa3e9;box-shadow:0 0 0 3px rgba(42,120,210,.10)}
+.hover-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.hover-select-chevron{color:#1769d2;font-size:18px;line-height:1}
+.hover-select-menu{position:absolute;top:calc(100% + 5px);right:0;left:0;max-height:290px;overflow:auto;padding:6px;border:1px solid #d7e1ee;border-radius:12px;background:#fff;box-shadow:0 14px 35px rgba(16,35,68,.16);z-index:100}
+.hover-select-option{display:block;width:100%;padding:10px 12px;border:0;border-radius:8px;background:transparent;color:#20344f;font:inherit;text-align:right;cursor:pointer}
+.hover-select-option:hover,.hover-select-option.is-highlighted{background:#eaf3ff;color:#125db4}
+.hover-select-option.is-selected{font-weight:900}
+.hover-select-group-label{padding:9px 11px 5px;color:#718096;font-size:11px;font-weight:900}
+.hover-select-empty{padding:12px;color:#718096;font-size:12px}
+.hover-select-validation{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+@media(max-width:680px){.hover-select-menu{max-height:240px}.hover-select-trigger{min-height:46px}}

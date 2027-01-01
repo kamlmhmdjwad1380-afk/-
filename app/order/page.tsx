@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import SiteShell from "../site-shell";
+import HoverSelect from "../components/hover-select";
 
 type ServiceItem = {
   id: number;
@@ -118,18 +119,9 @@ export default function OrderPage() {
 
           <div className="field">
             <label htmlFor="service">خدمت موردنظر *</label>
-            <select id="service" value={serviceId} onChange={(e) => setServiceId(e.target.value)} required disabled={servicesLoading || !!servicesError || categories.length === 0}>
-              <option value="">{servicesLoading ? "در حال دریافت خدمات..." : "انتخاب خدمت"}</option>
-              {categories.map((category) => (
-                <optgroup key={category.id} label={category.name}>
-                  {category.services.map((item) => (
-                    <option key={item.id} value={String(item.id)}>
-                      {item.name}{item.price !== null ? ` — ${item.price.toLocaleString("fa-IR")} تومان` : " — اعلام هزینه توسط مدیر"}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </select>
+            <HoverSelect id="service" value={serviceId} onChange={setServiceId} required disabled={servicesLoading || !!servicesError || categories.length === 0}
+              placeholder={servicesLoading ? "در حال دریافت خدمات..." : "انتخاب خدمت"}
+              groups={categories.map(category => ({ label: category.name, options: category.services.map(item => ({ value: String(item.id), label: `${item.name}${item.price !== null ? ` — ${item.price.toLocaleString("fa-IR")} تومان` : " — اعلام هزینه توسط مدیر"}` })) }))} />
             {servicesError && <span className="small" role="alert">{servicesError}</span>}
             {!servicesLoading && !servicesError && categories.length === 0 && <span className="small muted">هنوز خدمتی برای سفارش فعال نشده است.</span>}
           </div>
