@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState, type FormEvent } from "react";
 
 const services = [
   "ثبت‌نام دانشگاه و کنکور",
@@ -19,63 +19,66 @@ const services = [
   "سایر خدمات اینترنتی",
 ];
 
-const contacts = {
-  telegram: "https://t.me/mmmm88774411",
-  eitaa: "https://eitaa.com/Mm123344",
-  bale: "https://ble.ir/mmm14054",
-  whatsapp: "https://wa.me/989903014996",
-};
+const MAX_TOTAL_SIZE = 4 * 1024 * 1024;
 
 export default function OrderPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [service, setService] = useState("");
   const [description, setDescription] = useState("");
-  const [files, setFiles] = useState<FileList | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [trackingCode, setTrackingCode] = useState("");
 
-  const orderText = useMemo(() => {
-    const fileNames = files ? Array.from(files).map((file) => file.name).join("، ") : "ندارد";
-    return [
-      "سلام، برای ثبت سفارش در کافی‌نت عصر نوین پیام می‌دهم.",
-      "",
-      `نام و نام خانوادگی: ${name}`,
-      `شماره تماس: ${phone}`,
-      `خدمت درخواستی: ${service}`,
-      `توضیحات: ${description}`,
-      `نام فایل‌های انتخاب‌شده: ${fileNames}`,
-      "",
-      "لطفاً سفارش من را بررسی کنید.",
-    ].join("\n");
-  }, [name, phone, service, description, files]);
-
-  const encodedText = encodeURIComponent(orderText);
-  const telegramUrl = `${contacts.telegram}?text=${encodedText}`;
-  const whatsappUrl = `${contacts.whatsapp}?text=${encodedText}`;
-
-  function prepareOrder(event: React.FormEvent<HTMLFormElement>) {
+  async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!name.trim() || !phone.trim() || !service || description.trim().length < 5) {
-      setError("لطفاً همه موارد ضروری را کامل کنید و توضیحات را حداقل ۵ حرف بنویسید.");
-      setMessage("");
-      return;
-    }
+    setError("");
+    setTrackingCode("");
+
     if (!/^0[0-9]{10}$/.test(phone.trim())) {
       setError("شماره تماس باید ۱۱ رقم و با صفر شروع شود.");
-      setMessage("");
       return;
     }
-    setError("");
-    setMessage("اطلاعات سفارش آماده شد. پیام‌رسان موردنظر را انتخاب کنید و پس از باز شدن برنامه، پیام را ارسال کنید.");
-  }
+    if (files.length > 5) {
+      setError("حداکثر ۵ فایل می‌توانید ارسال کنید.");
+      return;
+    }
+    const totalSize = files.reduce((sum, file) => sum + file.size, 0);
+    if (totalSize > MAX_TOTAL_SIZE) {
+      setError("حجم مجموع فایل‌ها نباید بیشتر از ۴ مگابایت باشد.");
+      return;
+    }
 
-  async function copyOrder() {
+    const form = event.currentTarget;
+    const payload = new FormData();
+    payload.append("customer_name", name.trim());
+    payload.append("phone", phone.trim());
+    payload.append("service", service);
+    payload.append("description", description.trim());
+    files.forEach((file) => payload.append("files", file));
+
+    setBusy(true);
     try {
-      await navigator.clipboard.writeText(orderText);
-      setMessage("متن سفارش کپی شد. حالا وارد پیام‌رسان شوید و آن را ارسال کنید.");
-    } catch {
-      setError("کپی خودکار در این مرورگر در دسترس نیست؛ از دکمه تلگرام یا واتساپ استفاده کنید.");
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        body: payload,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        throw new Error(result.error || "ثبت سفارش انجام نشد.");
+      }
+      setTrackingCode(result.trackingCode);
+      form.reset();
+      setName("");
+      setPhone("");
+      setService("");
+      setDescription("");
+      setFiles([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "خطا در ارتباط با سرور.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -85,9 +88,9 @@ export default function OrderPage() {
       <section className="panel" style={{ padding: 24, borderRadius: 20 }}>
         <span className="small">کافی‌نت عصر نوین</span>
         <h1 style={{ marginTop: 8 }}>ثبت سفارش آنلاین</h1>
-        <p className="muted">اطلاعات سفارش را وارد کنید؛ سپس آن را از طریق پیام‌رسان دلخواه برای ما بفرستید.</p>
+        <p className="muted">اطلاعات سفارش و مدارک لازم را وارد کنید. سفارش شما در سامانه ثبت می‌شود و کد پیگیری دریافت می‌کنید.</p>
 
-        <form className="form" onSubmit={prepareOrder}>
+        <form className="form" onSubmit={submitOrder}>
           <div className="form-grid">
             <div className="field">
               <label htmlFor="customer-name">نام و نام خانوادگی *</label>
@@ -114,32 +117,36 @@ export default function OrderPage() {
 
           <div className="field">
             <label htmlFor="order-files">مدارک و فایل‌ها (اختیاری)</label>
-            <input id="order-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={(e) => setFiles(e.target.files)} />
-            <span className="small muted">فایل‌ها به‌صورت خودکار به پیام‌رسان منتقل نمی‌شوند. پس از باز شدن پیام‌رسان، آن‌ها را دستی به پیام پیوست کنید. حداکثر حجم هر فایل را مطابق محدودیت همان پیام‌رسان انتخاب کنید.</span>
+            <input
+              id="order-files"
+              type="file"
+              multiple
+              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+              onChange={(e) => setFiles(Array.from(e.target.files || []))}
+            />
+            <span className="small muted">حداکثر ۵ فایل با مجموع حجم ۴ مگابایت؛ فرمت‌های PDF، JPG، PNG و Word پذیرفته می‌شوند.</span>
           </div>
 
-          <button className="btn" type="submit">آماده‌سازی سفارش</button>
+          <button className="btn" type="submit" disabled={busy}>
+            {busy ? "در حال ثبت سفارش..." : "ثبت سفارش"}
+          </button>
         </form>
 
         {error && <div className="notice error" role="alert" style={{ marginTop: 16 }}>{error}</div>}
-        {message && <div className="notice success" role="status" style={{ marginTop: 16 }}>{message}</div>}
 
-        {message && !error && (
-          <div style={{ marginTop: 20 }}>
-            <h2 style={{ fontSize: 20 }}>ارسال سفارش با پیام‌رسان</h2>
-            <p className="muted small">برای تلگرام و واتساپ متن سفارش در پنجره پیام آماده می‌شود. در ایتا و بله، متن را کپی و در گفت‌وگو جای‌گذاری کنید.</p>
-            <div className="actions" style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-              <a className="btn" href={telegramUrl} target="_blank" rel="noreferrer">ارسال با تلگرام</a>
-              <a className="btn" href={contacts.eitaa} target="_blank" rel="noreferrer">بازکردن ایتا</a>
-              <a className="btn" href={contacts.bale} target="_blank" rel="noreferrer">بازکردن بله</a>
-              <a className="btn" href={whatsappUrl} target="_blank" rel="noreferrer">ارسال با واتساپ</a>
-              <button className="btn secondary" type="button" onClick={copyOrder}>کپی متن سفارش</button>
-            </div>
-            <p className="small muted" style={{ marginTop: 14 }}>توجه: سفارش فقط پس از فشردن دکمه ارسال در پیام‌رسان به دست ما می‌رسد. این صفحه فعلاً سفارش را در پایگاه داده ذخیره نمی‌کند. رمز عبور و اطلاعات محرمانه سامانه‌ها را در توضیحات ارسال نکنید.</p>
+        {trackingCode && (
+          <div className="notice success" role="status" style={{ marginTop: 20 }}>
+            <h2 style={{ fontSize: 20 }}>سفارش شما با موفقیت ثبت شد.</h2>
+            <p>کد پیگیری خود را یادداشت کنید:</p>
+            <strong dir="ltr" style={{ display: "inline-block", fontSize: 24, letterSpacing: 1 }}>{trackingCode}</strong>
+            <p className="small">برای مشاهده وضعیت سفارش، از صفحه پیگیری استفاده کنید.</p>
+            <a className="btn" href="/track">پیگیری سفارش</a>
           </div>
         )}
       </section>
-      <p className="muted small" style={{ textAlign: "center", marginTop: 18 }}>پشتیبانی: <a href="tel:09903014996">09903014996</a></p>
+      <p className="muted small" style={{ textAlign: "center", marginTop: 18 }}>
+        پشتیبانی: <a href="tel:09903014996">09903014996</a>
+      </p>
     </main>
   );
 }
