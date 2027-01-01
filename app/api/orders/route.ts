@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase";
+import { checkPublicRateLimit } from "@/lib/public-rate-limit";
 
 export const runtime = "nodejs";
 
@@ -35,8 +36,8 @@ const allowedTypes: Record<string, { extension: string; signature: (bytes: Buffe
 
 function cleanFileName(name: string) {
   const cleaned = name
-    .replace(/[\\/\\\u0000-\\u001f\\u007f]/g, "_")
-    .replace(/[^\\p{L}\\p{N}._ -]/gu, "_")
+    .replace(/[\\/\u0000-\u001f\u007f]/g, "_")
+    .replace(/[^\p{L}\p{N}._ -]/gu, "_")
     .slice(0, 120);
   return cleaned || "file";
 }
@@ -44,6 +45,26 @@ function cleanFileName(name: string) {
 export async function POST(req: Request) {
   const uploadedPaths: string[] = [];
   let db: ReturnType<typeof supabaseAdmin> | undefined;
+
+  const rateLimit = await checkPublicRateLimit(req, "orders", 5, 15 * 60);
+  if (rateLimit.unavailable) {
+    return NextResponse.json(
+      { error: "سامانه موقتاً در دسترس نیست. لطفاً بعداً تلاش کنید." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید." },
+      {
+        status: 429,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(rateLimit.retryAfter),
+        },
+      }
+    );
+  }
 
   try {
     const form = await req.formData();
