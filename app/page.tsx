@@ -119,7 +119,7 @@ export default function Home() {
             <div className="popular-grid">
               {popular.map(([icon, title, description], index) => (
                 <a className="popular-card" href="/order" key={title}>
-                  <span className="popular-number">۰{index + ۱}</span>
+                  <span className="popular-number">۰{index + 1}</span>
                   <span className="popular-icon">{icon}</span>
                   <strong>{title}</strong>
                   <span>{description}</span>
