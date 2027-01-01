@@ -91,8 +91,8 @@ export default function AdminPage() {
               <button className="btn secondary" onClick={load}>به‌روزرسانی</button>
             </div>
           </div>
-          <div className="table-wrap">
-            <table>
+          <div className="table-wrap admin-orders-wrap">
+            <table className="admin-orders-table">
               <thead>
                 <tr>
                   <th>کد</th><th>مشتری</th><th>تماس</th><th>خدمت</th><th>مدارک</th>
@@ -122,11 +122,11 @@ function AdminRow({ order, onSave }: {
 
   return (
     <tr>
-      <td dir="ltr">{order.tracking_code}</td>
-      <td>{order.customer_name}</td>
-      <td>{order.phone}</td>
-      <td>{order.service}</td>
-      <td>
+      <td dir="ltr" data-label="کد پیگیری">{order.tracking_code}</td>
+      <td data-label="مشتری">{order.customer_name}</td>
+      <td data-label="شماره تماس">{order.phone}</td>
+      <td data-label="خدمت">{order.service}</td>
+      <td data-label="مدارک">
         {order.files?.length ? (
           <div className="file-links">
             {order.files.map((file, index) => file.url ? (
@@ -139,12 +139,12 @@ function AdminRow({ order, onSave }: {
           </div>
         ) : 'بدون فایل'}
       </td>
-      <td>
+      <td data-label="وضعیت سفارش">
         <HoverSelect value={status} onChange={setStatus} ariaLabel="وضعیت سفارش" options={statuses.map(s => ({ value: s, label: s }))} />
       </td>
-      <td><input value={price} onChange={e => setPrice(e.target.value)} type="number" min="0" style={{ width: 110 }} /></td>
-      <td><input value={note} onChange={e => setNote(e.target.value)} style={{ width: 170 }} /></td>
-      <td><button className="btn" onClick={() => onSave(order.id, status, price, note)}>ذخیره</button></td>
+      <td data-label="هزینه (تومان)"><input value={price} onChange={e => setPrice(e.target.value)} type="number" min="0" style={{ width: 110 }} /></td>
+      <td data-label="پیام به مشتری"><input value={note} onChange={e => setNote(e.target.value)} style={{ width: 170 }} /></td>
+      <td data-label="عملیات"><button className="btn" onClick={() => onSave(order.id, status, price, note)}>ذخیره</button></td>
     </tr>
   );
 }
