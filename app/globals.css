@@ -278,3 +278,20 @@ td select {
   td input,
   td select { font-size: 15px !important; }
 }
+
+
+/* Unified typography for blue accent text and all option titles/descriptions. */
+.section-kicker,.text-link,.track-link,.app-shell-admin,.app-shell-nav a:hover,.app-shell-nav a.active,
+.app-shell-back,.app-shell-text-link,.center> a:first-child,.file-links a,.contact-strip>a,
+.popular-card>b,.category-arrow { font-size:15px !important; line-height:1.8; }
+.category-title,.popular-card strong,.process-step h3 { font-size:16px !important; line-height:1.8; }
+.category-description,.popular-card>span:not(.popular-number):not(.popular-icon),.process-step p,
+.section-heading p,.center-heading p { font-size:14px !important; line-height:1.9; }
+@media(max-width:700px){
+ .section-kicker,.text-link,.track-link,.app-shell-admin,.app-shell-nav a:hover,.app-shell-nav a.active,
+ .app-shell-back,.app-shell-text-link,.center> a:first-child,.file-links a,.contact-strip>a,
+ .popular-card>b,.category-arrow { font-size:14px !important; }
+ .category-title,.popular-card strong,.process-step h3 { font-size:15px !important; }
+ .category-description,.popular-card>span:not(.popular-number):not(.popular-icon),.process-step p,
+ .section-heading p,.center-heading p { font-size:13px !important; }
+}

@@ -47,25 +47,32 @@ export default function OrderPage() {
           const categoryTarget = params.get("category");
           const allServices = items.flatMap((category) => category.services);
           const normalize = normalizeServiceLabel;
+          const findCategory = (rawTarget: string) => {
+            const target = normalize(rawTarget);
+            return items.find((category) => normalize(category.name) === target)
+              || items.find((category) => normalize(category.name).includes(target) || target.includes(normalize(category.name)))
+              || items.find((category) => {
+                const categoryName = normalize(category.name);
+                const targetWords = target.split(/(?=خدمات|ثبتنام|نوبتدهی|دانشگاه|کنکور|آزمون|پزشکان|وام|خودرو)/).filter((word) => word.length > 2);
+                return targetWords.some((word) => word.length >= 4 && categoryName.includes(word));
+              });
+          };
 
-          // A direct service link always selects that service first.
+          // Exact service links select that exact item. Homepage category shortcuts
+          // select the first active service in the matching category automatically.
           if (serviceTarget) {
             const target = normalize(serviceTarget);
             const selectedService = allServices.find((service) => normalize(service.name) === target)
               || allServices.find((service) => normalize(service.name).includes(target) || target.includes(normalize(service.name)));
-            if (selectedService) setServiceId(String(selectedService.id));
+            if (selectedService) {
+              setServiceId(String(selectedService.id));
+            } else {
+              const matchedCategory = findCategory(serviceTarget);
+              if (matchedCategory?.services[0]) setServiceId(String(matchedCategory.services[0].id));
+            }
           } else if (categoryTarget) {
-            const target = normalize(categoryTarget);
-            // Match the full category name first; then use meaningful shared words
-            // so homepage category shortcuts still work with minor naming differences.
-            const matchedCategory = items.find((category) => normalize(category.name) === target)
-              || items.find((category) => normalize(category.name).includes(target) || target.includes(normalize(category.name)))
-              || items.find((category) => {
-                const words = normalize(category.name).split(/(?=خدمات|ثبتنام|نوبتدهی)/).filter(Boolean);
-                return words.some((word) => word.length > 3 && target.includes(word));
-              });
-            const selectedService = matchedCategory?.services[0];
-            if (selectedService) setServiceId(String(selectedService.id));
+            const matchedCategory = findCategory(categoryTarget);
+            if (matchedCategory?.services[0]) setServiceId(String(matchedCategory.services[0].id));
           }
         }
       })

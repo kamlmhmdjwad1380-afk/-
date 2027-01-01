@@ -16,9 +16,9 @@ const categories = [
 ];
 
 const popular = [
-  ["🎯", "ثبت‌نام آزمون‌ها", "فرآیند ثبت‌نام و بارگذاری مدارک"],
-  ["🩺", "نوبت‌دهی اینترنتی", "پیگیری نوبت مراکز و پزشکان"],
-  ["🎓", "امور دانشگاه و کنکور", "ثبت‌نام و خدمات آموزشی"],
+  ["🎯", "ثبت‌نام آزمون‌ها", "فرآیند ثبت‌نام و بارگذاری مدارک", "ثبت‌نام آزمون‌ها"],
+  ["🩺", "نوبت‌دهی اینترنتی", "پیگیری نوبت مراکز و پزشکان", "نوبت‌دهی اینترنتی پزشکان"],
+  ["🎓", "امور دانشگاه و کنکور", "ثبت‌نام و خدمات آموزشی", "خدمات ثبت‌نام دانشگاه و کنکور"],
 ];
 
 const faqs = [
@@ -117,8 +117,8 @@ export default function Home() {
               <div><span className="section-kicker">پیشنهادهای پرکاربرد</span><h2>خدمات پرطرفدار</h2><p>برای شروع سریع، از خدمات پرتقاضا استفاده کنید.</p></div>
             </div>
             <div className="popular-grid">
-              {popular.map(([icon, title, description], index) => (
-                <a className="popular-card" href={`/order?service=${encodeURIComponent(title)}`} key={title}>
+              {popular.map(([icon, title, description, category], index) => (
+                <a className="popular-card" href={`/order?category=${encodeURIComponent(category)}`} key={title}>
                   <span className="popular-number">۰{index + 1}</span>
                   <span className="popular-icon">{icon}</span>
                   <strong>{title}</strong>
