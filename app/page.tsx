@@ -99,7 +99,7 @@ export default function Home() {
           </div>
           <div className="category-grid">
             {categories.map(([icon, title, description]) => (
-              <a className="category-card" href="/order" key={title}>
+              <a className="category-card" href={`/order?category=${encodeURIComponent(title)}`} key={title}>
                 <span className="category-icon">{icon}</span>
                 <span className="category-title">{title}</span>
                 <span className="category-description">{description}</span>
@@ -116,7 +116,7 @@ export default function Home() {
             </div>
             <div className="popular-grid">
               {popular.map(([icon, title, description], index) => (
-                <a className="popular-card" href="/order" key={title}>
+                <a className="popular-card" href={`/order?service=${encodeURIComponent(title)}`} key={title}>
                   <span className="popular-number">۰{index + 1}</span>
                   <span className="popular-icon">{icon}</span>
                   <strong>{title}</strong>

@@ -54,7 +54,7 @@ export default function HoverSelect({ value, onChange, options = [], groups = []
   function renderOption(option: Option) {
     return <button type="button" role="option" aria-selected={value === option.value} key={option.value}
       className={`hover-select-option${highlighted === option.value ? " is-highlighted" : ""}${value === option.value ? " is-selected" : ""}`}
-      onMouseEnter={() => setHighlighted(option.value)} onFocus={() => setHighlighted(option.value)} onClick={() => choose(option)}>{option.label}</button>;
+      onMouseEnter={() => setHighlighted(option.value)} onMouseMove={() => setHighlighted(option.value)} onFocus={() => setHighlighted(option.value)} onClick={() => choose(option)}>{option.label}</button>;
   }
 
   return <div ref={root} className={`hover-select${open ? " is-open" : ""}`} onMouseEnter={() => !disabled && setOpen(true)} onMouseLeave={() => setOpen(false)}>

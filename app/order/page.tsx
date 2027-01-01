@@ -14,6 +14,10 @@ type ServiceCategory = { id: number; name: string; services: ServiceItem[] };
 
 const MAX_TOTAL_SIZE = 4 * 1024 * 1024;
 
+function normalizeServiceLabel(value: string) {
+  return value.replace(/[\u200c\u200f\sـ]/g, "").replace(/ي/g, "ی").replace(/ك/g, "ک");
+}
+
 export default function OrderPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -36,7 +40,27 @@ export default function OrderPage() {
         return result.categories as ServiceCategory[];
       })
       .then((items) => {
-        if (active) setCategories(items);
+        if (active) {
+          setCategories(items);
+          const params = new URLSearchParams(window.location.search);
+          const target = params.get("service") || params.get("category");
+          if (target) {
+            const normalizedTarget = normalizeServiceLabel(target);
+            const allServices = items.flatMap((category) => category.services);
+            const exactService = allServices.find((service) => normalizeServiceLabel(service.name) === normalizedTarget);
+            const relatedService = allServices.find((service) => {
+              const serviceName = normalizeServiceLabel(service.name);
+              return serviceName.includes(normalizedTarget) || normalizedTarget.includes(serviceName);
+            });
+            const matchedCategory = items.find((category) => {
+              const categoryName = normalizeServiceLabel(category.name);
+              return categoryName === normalizedTarget || categoryName.includes(normalizedTarget) || normalizedTarget.includes(categoryName);
+            });
+            const categoryService = matchedCategory?.services.find((service) => normalizeServiceLabel(service.name) === normalizedTarget) || matchedCategory?.services[0];
+            const initialService = exactService || relatedService || categoryService;
+            if (initialService) setServiceId(String(initialService.id));
+          }
+        }
       })
       .catch((err) => {
         if (active) setServicesError(err instanceof Error ? err.message : "خطا در دریافت خدمات.");

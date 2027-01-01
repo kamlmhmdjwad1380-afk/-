@@ -240,3 +240,11 @@ td input,td select{min-height:38px;padding:8px;font-size:12px}
 .hover-select-empty{padding:12px;color:#718096;font-size:12px}
 .hover-select-validation{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 @media(max-width:680px){.hover-select-menu{max-height:240px}.hover-select-trigger{min-height:46px}}
+
+
+/* Larger, full-row hover selection for every custom dropdown. */
+.hover-select-option{display:block;width:100%;min-height:44px;box-sizing:border-box;padding:12px 14px;border:0;border-radius:9px;background:transparent;color:#20344f;font-size:15px;line-height:1.7;font-weight:600;text-align:right;cursor:pointer;transition:background-color .12s,color .12s;}
+.hover-select-option:hover,.hover-select-option.is-highlighted{background:#dcecff!important;color:#0d4f9e!important;box-shadow:inset 0 0 0 1px #b8d6fb;}
+.hover-select-option.is-selected{font-weight:900;}
+.hover-select-group-label{font-size:12px;}
+@media(max-width:680px){.hover-select-option{min-height:46px;font-size:15px;padding:12px 14px;}}

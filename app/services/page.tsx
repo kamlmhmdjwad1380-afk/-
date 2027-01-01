@@ -59,7 +59,7 @@ export default function ServicesPage() {
                       <p style={{ fontWeight: 700, margin: "0 0 10px" }}>
                         {service.price == null ? "تعرفه پس از بررسی اعلام می‌شود" : `${new Intl.NumberFormat("fa-IR").format(service.price)} تومان`}
                       </p>
-                      <a href="/order" style={{ color: "#1769aa", fontWeight: 700, textDecoration: "none" }}>ثبت سفارش ←</a>
+                      <a href={`/order?service=${encodeURIComponent(service.name)}`} style={{ color: "#1769aa", fontWeight: 700, textDecoration: "none" }}>ثبت سفارش ←</a>
                     </article>
                   ))}
                 </div>
