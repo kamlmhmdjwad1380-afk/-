@@ -4,9 +4,18 @@ import { supabaseAdmin } from '@/lib/supabase';
 
 export const runtime = 'nodejs';
 
+const privateHeaders = {
+  'Cache-Control': 'private, no-store, max-age=0',
+  Pragma: 'no-cache',
+  Vary: 'Cookie',
+};
+
 export async function GET() {
-  if (!await isAdmin()) {
-    return NextResponse.json({ error: 'دسترسی غیرمجاز' }, { status: 401 });
+  if (!(await isAdmin())) {
+    return NextResponse.json(
+      { error: 'دسترسی غیرمجاز' },
+      { status: 401, headers: privateHeaders },
+    );
   }
 
   try {
@@ -19,7 +28,7 @@ export async function GET() {
 
     if (error) throw error;
 
-    const orders = await Promise.all((data || []).map(async order => {
+    const orders = await Promise.all((data || []).map(async (order) => {
       const files = await Promise.all((order.files || []).map(async (file: { path: string; name?: string }) => {
         const { data: signed, error: signedError } = await db.storage
           .from('order-files')
@@ -32,9 +41,12 @@ export async function GET() {
       return { ...order, files };
     }));
 
-    return NextResponse.json({ orders }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ orders }, { headers: privateHeaders });
   } catch (error) {
     console.error('admin_orders_list_failed', error);
-    return NextResponse.json({ error: 'خطا در دریافت سفارش‌ها' }, { status: 500 });
+    return NextResponse.json(
+      { error: 'دریافت سفارش‌ها با خطا مواجه شد.' },
+      { status: 500, headers: privateHeaders },
+    );
   }
 }
