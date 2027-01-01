@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SiteShell from "../../site-shell";
 
 type Category = { id: number; name: string; sort_order: number; is_active: boolean };
 type Service = {
@@ -84,6 +85,7 @@ export default function AdminServicesPage() {
   }
 
   return (
+    <SiteShell active="admin-services">
     <main dir="rtl" className="container center" style={{ maxWidth: 1050, paddingTop: 30, paddingBottom: 60 }}>
       <a href="/admin">← بازگشت به پنل مدیریت</a>
       <h1 style={{ marginTop: 20 }}>مدیریت خدمات و تعرفه‌ها</h1>
@@ -148,5 +150,6 @@ export default function AdminServicesPage() {
       </section>
       {message && <p role="status" className="notice" style={{ marginTop: 16 }}>{message}</p>}
     </main>
+    </SiteShell>
   );
 }

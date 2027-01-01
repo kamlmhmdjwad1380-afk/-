@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import SiteShell from "../site-shell";
 
 type ServiceItem = {
   id: number;
@@ -96,6 +97,7 @@ export default function OrderPage() {
   }
 
   return (
+    <SiteShell active="order">
     <main className="container center" style={{ maxWidth: 760, paddingTop: 36, paddingBottom: 64 }}>
       <a href="/" style={{ display: "inline-block", marginBottom: 18 }}>← بازگشت به صفحه اصلی</a>
       <section className="panel" style={{ padding: 24, borderRadius: 20 }}>
@@ -164,5 +166,6 @@ export default function OrderPage() {
         پشتیبانی: <a href="tel:09903014996">09903014996</a>
       </p>
     </main>
+    </SiteShell>
   );
 }

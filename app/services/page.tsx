@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import SiteShell from "../site-shell";
 
 type Service = {
   id: string;
@@ -35,6 +36,7 @@ export default function ServicesPage() {
   }, []);
 
   return (
+    <SiteShell active="services">
     <main dir="rtl" style={{ minHeight: "70vh", background: "#f5f8fc", padding: "40px 16px", color: "#10233f" }}>
       <div style={{ maxWidth: 1000, margin: "0 auto" }}>
         <a href="/" style={{ color: "#1769aa", textDecoration: "none" }}>← بازگشت به صفحه اصلی</a>
@@ -68,5 +70,6 @@ export default function ServicesPage() {
         </div>
       </div>
     </main>
+    </SiteShell>
   );
 }

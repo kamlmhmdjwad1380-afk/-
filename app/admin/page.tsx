@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import SiteShell from "../site-shell";
 
 const statuses = ['ثبت شده', 'در انتظار بررسی', 'در حال انجام', 'منتظر پرداخت', 'تکمیل شده', 'لغو شده'];
 
@@ -64,6 +65,7 @@ export default function AdminPage() {
   }
 
   return (
+    <SiteShell active="admin">
     <main className="container center">
       <a href="/">← صفحه اصلی</a>
       <h1>پنل مدیریت</h1>
@@ -103,6 +105,7 @@ export default function AdminPage() {
         </>
       )}
     </main>
+    </SiteShell>
   );
 }
 
