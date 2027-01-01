@@ -10,6 +10,7 @@ export default function SiteShell({ children, active }: Props) {
       <nav className="app-shell-nav" aria-label="منوی اصلی">{links.map(link => <a key={link.href} href={link.href} className={(active === "order" && link.href === "/order") || (active === "services" && link.href === "/services") || (active === "track" && link.href === "/track") ? "active" : ""}>{link.label}</a>)}</nav>
       <div className="app-shell-actions"><a className="app-shell-admin" href="/admin">مدیریت</a><a className="btn" href="/order">ثبت سفارش آنلاین</a></div>
     </div></header>
+    {active && <div className="app-shell-inner app-shell-back-wrap"><a className="app-shell-back" href={active === "order" ? "/services" : active === "admin-services" ? "/admin" : "/"} aria-label="بازگشت به صفحه قبلی"><span aria-hidden="true">→</span><span>{active === "order" ? "بازگشت به فهرست خدمات" : active === "admin-services" ? "بازگشت به پنل مدیریت" : "بازگشت به صفحه اصلی"}</span></a></div>}
     {children}
     <footer className="app-shell-footer"><div className="app-shell-inner app-shell-footer-grid">
       <div><a className="brand-lockup" href="/"><span className="brand-mark">۳۱۵</span><span className="brand-copy"><strong>کافی‌نت عصر نوین</strong><small>تمام خدمات کافی‌نت، آنلاین و آسان</small></span></a><p>درخواست خود را آنلاین ثبت کنید و با کد اختصاصی، وضعیت آن را پیگیری کنید.</p></div>

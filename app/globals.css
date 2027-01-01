@@ -211,3 +211,10 @@ td input,td select{min-height:38px;padding:8px;font-size:12px}
 .app-shell main[dir=rtl] article{border-radius:12px}
 @media(max-width:850px){.app-shell-nav{gap:12px}.app-shell-nav a{font-size:11px}.app-shell-actions{gap:9px}.app-shell-actions .btn{padding:10px 12px;font-size:11px}}
 @media(max-width:680px){.app-shell-top{font-size:10px}.app-shell-head{min-height:68px}.app-shell-nav{display:none}.app-shell-admin{display:none}.app-shell-head .brand-mark{width:40px;height:40px}.app-shell-head .brand-copy strong{font-size:13px}.app-shell-head .brand-copy small{font-size:9px}.app-shell-actions .btn{padding:9px 12px}.app-shell-footer-grid{grid-template-columns:1fr 1fr;gap:24px}.app-shell-footer-grid>div:first-child{grid-column:1/-1}.app-shell-mobile{position:fixed;z-index:35;bottom:0;right:0;left:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e4eaf2;box-shadow:0 -6px 24px #10234412}.app-shell-mobile a{display:grid;place-items:center;padding:10px;border-radius:10px;background:#edf5ff;color:#1458a5;font-size:11px;font-weight:900}.app-shell-mobile a:last-child{background:#1769d2;color:#fff}body{padding-bottom:68px}.center{padding-top:25px}.panel{padding:18px;border-radius:17px}.form-grid{grid-template-columns:1fr}.app-shell main[dir=rtl]{padding:28px 16px!important}.app-shell main.container.center>h1{font-size:25px}.app-shell main.container.center>.row{align-items:flex-start;flex-direction:column}}
+
+/* Context-aware back navigation */
+.app-shell-back-wrap{display:flex;justify-content:flex-start;padding-top:18px}
+.app-shell-back{display:inline-flex;align-items:center;gap:9px;padding:9px 15px;border:1px solid #d8e5f4;border-radius:12px;background:#fff;color:#185da9;font-size:12px;font-weight:900;box-shadow:0 5px 16px rgba(20,48,86,.05);transition:all .18s}
+.app-shell-back:hover{background:#edf5ff;border-color:#b8d4f7;transform:translateX(2px)}
+.app-shell-back span:first-child{font-size:18px;line-height:1}
+@media(max-width:680px){.app-shell-back-wrap{padding-top:12px}.app-shell-back{padding:8px 12px;font-size:11px}}
