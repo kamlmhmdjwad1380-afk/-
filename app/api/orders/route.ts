@@ -70,20 +70,49 @@ export async function POST(req: Request) {
     const form = await req.formData();
     const name = String(form.get("customer_name") || "").trim();
     const phone = String(form.get("phone") || "").trim();
-    const service = String(form.get("service") || "").trim();
+    const serviceId = Number(form.get("service_id"));
     const description = String(form.get("description") || "").trim();
 
     if (
       name.length < 2 ||
       name.length > 100 ||
       !/^0[0-9]{10}$/.test(phone) ||
-      service.length < 2 ||
-      service.length > 150 ||
+      !Number.isSafeInteger(serviceId) ||
+      serviceId < 1 ||
       description.length < 5 ||
       description.length > 3000
     ) {
       return NextResponse.json(
         { error: "اطلاعات واردشده معتبر نیست. لطفاً فرم را بررسی کنید." },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    db = supabaseAdmin();
+    const { data: selectedService, error: selectedServiceError } = await db
+      .from("services")
+      .select("id,name,category_id")
+      .eq("id", serviceId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (selectedServiceError) throw selectedServiceError;
+    if (!selectedService) {
+      return NextResponse.json(
+        { error: "این خدمت دیگر فعال نیست. لطفاً فهرست خدمات را تازه‌سازی و دوباره انتخاب کنید." },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    const { data: activeCategory, error: activeCategoryError } = await db
+      .from("service_categories")
+      .select("id")
+      .eq("id", selectedService.category_id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (activeCategoryError) throw activeCategoryError;
+    if (!activeCategory) {
+      return NextResponse.json(
+        { error: "دسته‌بندی این خدمت فعال نیست." },
         { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
@@ -140,7 +169,6 @@ export async function POST(req: Request) {
       }
     }
 
-    db = supabaseAdmin();
     const trackingCode = "CN-" + randomBytes(5).toString("hex").toUpperCase();
     const uploaded: Array<{ path: string; name: string; type: string; size: number }> = [];
 
@@ -169,7 +197,7 @@ export async function POST(req: Request) {
       tracking_code: trackingCode,
       customer_name: name,
       phone,
-      service,
+      service: selectedService.name,
       description,
       files: uploaded,
       status: "ثبت شده",

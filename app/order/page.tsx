@@ -1,35 +1,49 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-const services = [
-  "ثبت‌نام دانشگاه و کنکور",
-  "ثبت‌نام خودرو و طرح‌های فروش",
-  "خدمات تأمین اجتماعی",
-  "نوبت‌دهی اینترنتی پزشکان",
-  "خدمات بانکی و دولتی",
-  "ثبت‌نام آزمون‌ها",
-  "خدمات نظام وظیفه",
-  "خدمات مالیاتی",
-  "ثبت‌نام وام",
-  "تایپ و ویرایش",
-  "پرینت و اسکن",
-  "ترجمه و تبدیل PDF و Word",
-  "طراحی رزومه",
-  "سایر خدمات اینترنتی",
-];
+type ServiceItem = {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number | null;
+};
+type ServiceCategory = { id: number; name: string; services: ServiceItem[] };
 
 const MAX_TOTAL_SIZE = 4 * 1024 * 1024;
 
 export default function OrderPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [service, setService] = useState("");
+  const [serviceId, setServiceId] = useState("");
+  const [categories, setCategories] = useState<ServiceCategory[]>([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [servicesError, setServicesError] = useState("");
   const [description, setDescription] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [trackingCode, setTrackingCode] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/services", { cache: "no-store" })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "دریافت فهرست خدمات انجام نشد.");
+        return result.categories as ServiceCategory[];
+      })
+      .then((items) => {
+        if (active) setCategories(items);
+      })
+      .catch((err) => {
+        if (active) setServicesError(err instanceof Error ? err.message : "خطا در دریافت خدمات.");
+      })
+      .finally(() => {
+        if (active) setServicesLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,6 +52,10 @@ export default function OrderPage() {
 
     if (!/^0[0-9]{10}$/.test(phone.trim())) {
       setError("شماره تماس باید ۱۱ رقم و با صفر شروع شود.");
+      return;
+    }
+    if (!serviceId) {
+      setError("لطفاً خدمت موردنظر را انتخاب کنید.");
       return;
     }
     if (files.length > 5) {
@@ -54,25 +72,20 @@ export default function OrderPage() {
     const payload = new FormData();
     payload.append("customer_name", name.trim());
     payload.append("phone", phone.trim());
-    payload.append("service", service);
+    payload.append("service_id", serviceId);
     payload.append("description", description.trim());
     files.forEach((file) => payload.append("files", file));
 
     setBusy(true);
     try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        body: payload,
-      });
+      const response = await fetch("/api/orders", { method: "POST", body: payload });
       const result = await response.json();
-      if (!response.ok) {
-        throw new Error(result.error || "ثبت سفارش انجام نشد.");
-      }
+      if (!response.ok) throw new Error(result.error || "ثبت سفارش انجام نشد.");
       setTrackingCode(result.trackingCode);
       form.reset();
       setName("");
       setPhone("");
-      setService("");
+      setServiceId("");
       setDescription("");
       setFiles([]);
     } catch (err) {
@@ -104,10 +117,20 @@ export default function OrderPage() {
 
           <div className="field">
             <label htmlFor="service">خدمت موردنظر *</label>
-            <select id="service" value={service} onChange={(e) => setService(e.target.value)} required>
-              <option value="">انتخاب خدمت</option>
-              {services.map((item) => <option key={item} value={item}>{item}</option>)}
+            <select id="service" value={serviceId} onChange={(e) => setServiceId(e.target.value)} required disabled={servicesLoading || !!servicesError || categories.length === 0}>
+              <option value="">{servicesLoading ? "در حال دریافت خدمات..." : "انتخاب خدمت"}</option>
+              {categories.map((category) => (
+                <optgroup key={category.id} label={category.name}>
+                  {category.services.map((item) => (
+                    <option key={item.id} value={String(item.id)}>
+                      {item.name}{item.price !== null ? ` — ${item.price.toLocaleString("fa-IR")} تومان` : " — اعلام هزینه توسط مدیر"}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
             </select>
+            {servicesError && <span className="small" role="alert">{servicesError}</span>}
+            {!servicesLoading && !servicesError && categories.length === 0 && <span className="small muted">هنوز خدمتی برای سفارش فعال نشده است.</span>}
           </div>
 
           <div className="field">
@@ -117,23 +140,16 @@ export default function OrderPage() {
 
           <div className="field">
             <label htmlFor="order-files">مدارک و فایل‌ها (اختیاری)</label>
-            <input
-              id="order-files"
-              type="file"
-              multiple
-              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-              onChange={(e) => setFiles(Array.from(e.target.files || []))}
-            />
+            <input id="order-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" onChange={(e) => setFiles(Array.from(e.target.files || []))} />
             <span className="small muted">حداکثر ۵ فایل با مجموع حجم ۴ مگابایت؛ فرمت‌های PDF، JPG، PNG و Word پذیرفته می‌شوند.</span>
           </div>
 
-          <button className="btn" type="submit" disabled={busy}>
+          <button className="btn" type="submit" disabled={busy || servicesLoading || !!servicesError || categories.length === 0}>
             {busy ? "در حال ثبت سفارش..." : "ثبت سفارش"}
           </button>
         </form>
 
         {error && <div className="notice error" role="alert" style={{ marginTop: 16 }}>{error}</div>}
-
         {trackingCode && (
           <div className="notice success" role="status" style={{ marginTop: 20 }}>
             <h2 style={{ fontSize: 20 }}>سفارش شما با موفقیت ثبت شد.</h2>
